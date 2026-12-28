@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retryloom · GenLayer</title>
+<link rel="stylesheet" href="style.css">
+<script src="dist/app.js" defer></script>
+</head>
+<body>
+<nav><b>≋ Retryloom</b><a href="#create">New incident</a>
+<button id="wallet">Connect wallet</button></nav>
+<section><div><small>● STUDIONET &nbsp; / &nbsp; API OPERATIONS</small>
+<h1>Retry or<br>stand down<span>?</span></h1>
+<p>Check a failed write against its API policy. Give one operator a single-use retry permit.</p></div>
+<img src="plate.svg" alt="Request and response traces"></section>
+<form id="lookup">
+<input aria-label="Record key" id="key" required placeholder="Wallet address/number">
+<button>Load</button><button id="sample" type="button">Example</button>
+</form>
+<aside><span id="status" role="status">Reading Studionet…</span>
+<button id="resume" hidden>Resume receipt</button><small id="hash"></small></aside>
+<main><div class="panel"><small>01 &nbsp; / &nbsp; INCIDENT TIMELINE</small><header id="phase">Loading…</header>
+<h2 id="summary"></h2><small id="role"></small>
+<button id="share" hidden>Copy record link</button>
+<div id="entries"></div>
+<form id="action" hidden><label>Trace evidence<textarea id="trace" minlength="16" maxlength="700" required placeholder="Describe dispatch, response, key reuse and elapsed time"></textarea></label>
+<button>Diagnose trace</button></form><button id="claim" hidden>Consume permit</button></div>
+<form id="create"><small>02 &nbsp; / &nbsp; NEW INCIDENT</small>
+<h2>Set retry policy</h2><label>Record number<input id="number" type="number" min="1" max="9999" required></label>
+<label>Operator wallet<input id="operator" required pattern="0x[a-fA-F0-9]{40}" placeholder="0x… · a different wallet"></label>
+<label>API guarantee<textarea id="text" minlength="20" maxlength="700" required placeholder="How does this endpoint handle duplicate requests?"></textarea></label>
+<button>Register incident ↗</button>
+<p>Share the loaded URL with the operator. The permit records a decision. It never sends an API request.</p></form></main>
+<footer>GenLayer Studionet · Public records only. Never enter secrets or personal data.
+<small id="contract"></small></footer></body></html>

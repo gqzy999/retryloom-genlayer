@@ -1,0 +1,148 @@
+{
+  "network": "Studionet",
+  "address": "0xe32a0C119403eD994ea64513DeADc6F373315308",
+  "key": "0x003909fb656a29ce1174b58574ca9f8724b3bfe8/1",
+  "deployment": "0x960e2a1eeb209ed7be9fdb06e0c13c99a6e90776ab1092bbbfca9f02aa7b4167",
+  "steps": [
+    {
+      "fn": "register",
+      "args": [
+        1,
+        "POST /jobs deduplicates identical payloads with the same request key for ten minutes.",
+        "0xc4b1611da24628dea1aa22261e56f2eafae9d4ca"
+      ],
+      "sender": "0x003909fB656A29cE1174B58574CA9F8724b3bFe8",
+      "hash": "0x614faf99a799f5bb218ca089dfd77782e16210b9ae9cd0816f86ffc1a82a0451",
+      "status": "ACCEPTED",
+      "result": "FINISHED_WITH_RETURN",
+      "state": {
+        "policy": "POST /jobs deduplicates identical payloads with the same request key for ten minutes.",
+        "operator": "0xc4b1611da24628dea1aa22261e56f2eafae9d4ca",
+        "status": "READY",
+        "log": [],
+        "owner": "0x003909fb656a29ce1174b58574ca9f8724b3bfe8",
+        "rev": 0
+      },
+      "votes": {
+        "agree": 3,
+        "idle": 2
+      }
+    },
+    {
+      "fn": "diagnose",
+      "args": [
+        "0x003909fb656a29ce1174b58574ca9f8724b3bfe8/1",
+        0,
+        "POST /jobs timed out waiting for the server response. Delivery is unknown."
+      ],
+      "sender": "0xc4b1611dA24628Dea1aA22261e56f2eaFAE9d4Ca",
+      "hash": "0xffdb0d237bf9d48cc9b99d7ac8e2d9c8bd02698618195c5c895b4f3b5d45229d",
+      "status": "ACCEPTED",
+      "result": "FINISHED_WITH_RETURN",
+      "state": {
+        "policy": "POST /jobs deduplicates identical payloads with the same request key for ten minutes.",
+        "operator": "0xc4b1611da24628dea1aa22261e56f2eafae9d4ca",
+        "status": "HOLD",
+        "log": [
+          {
+            "trace": "POST /jobs timed out waiting for the server response. Delivery is unknown.",
+            "facts": {
+              "effect": "UNKNOWN",
+              "guard": "UNSAFE"
+            },
+            "decision": "HOLD"
+          }
+        ],
+        "owner": "0x003909fb656a29ce1174b58574ca9f8724b3bfe8",
+        "rev": 1
+      },
+      "votes": {
+        "agree": 3,
+        "idle": 2
+      }
+    },
+    {
+      "fn": "diagnose",
+      "args": [
+        "0x003909fb656a29ce1174b58574ca9f8724b3bfe8/1",
+        1,
+        "For that same timeout we confirmed identical payload, same request key, and only one minute elapsed inside the ten minute guarantee."
+      ],
+      "sender": "0xc4b1611dA24628Dea1aA22261e56f2eaFAE9d4Ca",
+      "hash": "0x08490b98a046572db83db4ba1cd92d5f6c1e07ab7a77a875ce95ab5645ac2b5a",
+      "status": "ACCEPTED",
+      "result": "FINISHED_WITH_RETURN",
+      "state": {
+        "policy": "POST /jobs deduplicates identical payloads with the same request key for ten minutes.",
+        "operator": "0xc4b1611da24628dea1aa22261e56f2eafae9d4ca",
+        "status": "PERMIT",
+        "log": [
+          {
+            "trace": "POST /jobs timed out waiting for the server response. Delivery is unknown.",
+            "facts": {
+              "effect": "UNKNOWN",
+              "guard": "UNSAFE"
+            },
+            "decision": "HOLD"
+          },
+          {
+            "trace": "For that same timeout we confirmed identical payload, same request key, and only one minute elapsed inside the ten minute guarantee.",
+            "facts": {
+              "effect": "UNKNOWN",
+              "guard": "ACTIVE"
+            },
+            "decision": "PERMIT"
+          }
+        ],
+        "owner": "0x003909fb656a29ce1174b58574ca9f8724b3bfe8",
+        "rev": 2
+      },
+      "votes": {
+        "agree": 3,
+        "idle": 1,
+        "disagree": 1
+      }
+    },
+    {
+      "fn": "consume",
+      "args": [
+        "0x003909fb656a29ce1174b58574ca9f8724b3bfe8/1",
+        2
+      ],
+      "sender": "0xc4b1611dA24628Dea1aA22261e56f2eaFAE9d4Ca",
+      "hash": "0x68cad1be2b756fa7bb3b0792cad3308e7de6f6df4647c3ee0c3259554f9c7ab7",
+      "status": "ACCEPTED",
+      "result": "FINISHED_WITH_RETURN",
+      "state": {
+        "policy": "POST /jobs deduplicates identical payloads with the same request key for ten minutes.",
+        "operator": "0xc4b1611da24628dea1aa22261e56f2eafae9d4ca",
+        "status": "SPENT",
+        "log": [
+          {
+            "trace": "POST /jobs timed out waiting for the server response. Delivery is unknown.",
+            "facts": {
+              "effect": "UNKNOWN",
+              "guard": "UNSAFE"
+            },
+            "decision": "HOLD"
+          },
+          {
+            "trace": "For that same timeout we confirmed identical payload, same request key, and only one minute elapsed inside the ten minute guarantee.",
+            "facts": {
+              "effect": "UNKNOWN",
+              "guard": "ACTIVE"
+            },
+            "decision": "PERMIT"
+          }
+        ],
+        "owner": "0x003909fb656a29ce1174b58574ca9f8724b3bfe8",
+        "rev": 3
+      },
+      "votes": {
+        "agree": 3,
+        "idle": 2
+      }
+    }
+  ],
+  "source_sha256": "cb590cb8e07e24776734b6b7dfe7914abb2a2de60d167906a42060a58e3d8e17"
+}
