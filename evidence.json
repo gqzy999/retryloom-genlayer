@@ -1,26 +1,29 @@
 {
   "network": "Studionet",
-  "address": "0xe32a0C119403eD994ea64513DeADc6F373315308",
-  "key": "0x003909fb656a29ce1174b58574ca9f8724b3bfe8/1",
-  "deployment": "0x960e2a1eeb209ed7be9fdb06e0c13c99a6e90776ab1092bbbfca9f02aa7b4167",
+  "address": "0x66BA563B863D479D9794566DA98Cf573011eA2E9",
+  "key": "0x6ff76fe94353bc59d40d09983447cc3ab1403516/1",
+  "deployment": "0xbf5a65a25e47ed62a58cb343f45d50897a9f94bd75ca2a5d7fbae824807840c8",
   "steps": [
     {
       "fn": "register",
       "args": [
         1,
-        "POST /jobs deduplicates identical payloads with the same request key for ten minutes.",
-        "0xc4b1611da24628dea1aa22261e56f2eafae9d4ca"
+        "POST",
+        "POST /jobs guarantees deduplication for identical payloads under the same key for ten minutes.",
+        "0x2f07a363050a8cbd0d10645fd8686c876a235f60"
       ],
-      "sender": "0x003909fB656A29cE1174B58574CA9F8724b3bFe8",
-      "hash": "0x614faf99a799f5bb218ca089dfd77782e16210b9ae9cd0816f86ffc1a82a0451",
+      "sender": "0x6FF76fE94353bC59d40d09983447Cc3AB1403516",
+      "hash": "0xeb84ebaf7fe5d9d9e616eb5567fc578b343c66f7467045055888d841316aacb3",
       "status": "ACCEPTED",
       "result": "FINISHED_WITH_RETURN",
       "state": {
-        "policy": "POST /jobs deduplicates identical payloads with the same request key for ten minutes.",
-        "operator": "0xc4b1611da24628dea1aa22261e56f2eafae9d4ca",
+        "policy": "POST /jobs guarantees deduplication for identical payloads under the same key for ten minutes.",
+        "method": "POST",
+        "operator": "0x2f07a363050a8cbd0d10645fd8686c876a235f60",
         "status": "READY",
         "log": [],
-        "owner": "0x003909fb656a29ce1174b58574ca9f8724b3bfe8",
+        "attestations": [],
+        "owner": "0x6ff76fe94353bc59d40d09983447cc3ab1403516",
         "rev": 0
       },
       "votes": {
@@ -31,118 +34,191 @@
     {
       "fn": "diagnose",
       "args": [
-        "0x003909fb656a29ce1174b58574ca9f8724b3bfe8/1",
+        "0x6ff76fe94353bc59d40d09983447cc3ab1403516/1",
         0,
-        "POST /jobs timed out waiting for the server response. Delivery is unknown."
+        "The POST /jobs response timed out. No confirmation was received."
       ],
-      "sender": "0xc4b1611dA24628Dea1aA22261e56f2eaFAE9d4Ca",
-      "hash": "0xffdb0d237bf9d48cc9b99d7ac8e2d9c8bd02698618195c5c895b4f3b5d45229d",
+      "sender": "0x2F07a363050A8cBd0d10645fd8686c876a235f60",
+      "hash": "0x22910e7a233168ddfd06ee937741bcbcf1ab32fa50822dbf6b360875d65bf354",
       "status": "ACCEPTED",
       "result": "FINISHED_WITH_RETURN",
       "state": {
-        "policy": "POST /jobs deduplicates identical payloads with the same request key for ten minutes.",
-        "operator": "0xc4b1611da24628dea1aa22261e56f2eafae9d4ca",
+        "policy": "POST /jobs guarantees deduplication for identical payloads under the same key for ten minutes.",
+        "method": "POST",
+        "operator": "0x2f07a363050a8cbd0d10645fd8686c876a235f60",
         "status": "HOLD",
         "log": [
           {
-            "trace": "POST /jobs timed out waiting for the server response. Delivery is unknown.",
+            "trace": "The POST /jobs response timed out. No confirmation was received.",
             "facts": {
               "effect": "UNKNOWN",
-              "guard": "UNSAFE"
+              "request": "UNVERIFIED",
+              "protection": "UNSAFE"
             },
+            "iana": "no",
+            "revision": 0,
             "decision": "HOLD"
           }
         ],
-        "owner": "0x003909fb656a29ce1174b58574ca9f8724b3bfe8",
+        "attestations": [],
+        "owner": "0x6ff76fe94353bc59d40d09983447cc3ab1403516",
         "rev": 1
       },
       "votes": {
-        "agree": 3,
-        "idle": 2
+        "idle": 2,
+        "agree": 3
+      }
+    },
+    {
+      "fn": "attest",
+      "args": [
+        "0x6ff76fe94353bc59d40d09983447cc3ab1403516/1",
+        1,
+        "Our service log confirms this same POST /jobs used key K19 one minute ago and the original payload remains protected for nine minutes. No completion is known."
+      ],
+      "sender": "0x6FF76fE94353bC59d40d09983447Cc3AB1403516",
+      "hash": "0xba3cf9a652fe3076595470e41575f5046f9b52d544267fea1db1f2aefc67e950",
+      "status": "ACCEPTED",
+      "result": "FINISHED_WITH_RETURN",
+      "state": {
+        "policy": "POST /jobs guarantees deduplication for identical payloads under the same key for ten minutes.",
+        "method": "POST",
+        "operator": "0x2f07a363050a8cbd0d10645fd8686c876a235f60",
+        "status": "HOLD",
+        "log": [
+          {
+            "trace": "The POST /jobs response timed out. No confirmation was received.",
+            "facts": {
+              "effect": "UNKNOWN",
+              "request": "UNVERIFIED",
+              "protection": "UNSAFE"
+            },
+            "iana": "no",
+            "revision": 0,
+            "decision": "HOLD"
+          }
+        ],
+        "attestations": [
+          {
+            "report": "Our service log confirms this same POST /jobs used key K19 one minute ago and the original payload remains protected for nine minutes. No completion is known.",
+            "revision": 1
+          }
+        ],
+        "owner": "0x6ff76fe94353bc59d40d09983447cc3ab1403516",
+        "rev": 2
+      },
+      "votes": {
+        "agree": 4,
+        "idle": 1
       }
     },
     {
       "fn": "diagnose",
       "args": [
-        "0x003909fb656a29ce1174b58574ca9f8724b3bfe8/1",
-        1,
-        "For that same timeout we confirmed identical payload, same request key, and only one minute elapsed inside the ten minute guarantee."
+        "0x6ff76fe94353bc59d40d09983447cc3ab1403516/1",
+        2,
+        "I am retrying the identical POST /jobs payload under the original key K19 just one minute after first dispatch, inside its ten minute window."
       ],
-      "sender": "0xc4b1611dA24628Dea1aA22261e56f2eaFAE9d4Ca",
-      "hash": "0x08490b98a046572db83db4ba1cd92d5f6c1e07ab7a77a875ce95ab5645ac2b5a",
+      "sender": "0x2F07a363050A8cBd0d10645fd8686c876a235f60",
+      "hash": "0x81c5065c4017ccc490fd9626e8bbd667bcab46c25f56483f8f91b53bdbad9fd3",
       "status": "ACCEPTED",
       "result": "FINISHED_WITH_RETURN",
       "state": {
-        "policy": "POST /jobs deduplicates identical payloads with the same request key for ten minutes.",
-        "operator": "0xc4b1611da24628dea1aa22261e56f2eafae9d4ca",
+        "policy": "POST /jobs guarantees deduplication for identical payloads under the same key for ten minutes.",
+        "method": "POST",
+        "operator": "0x2f07a363050a8cbd0d10645fd8686c876a235f60",
         "status": "PERMIT",
         "log": [
           {
-            "trace": "POST /jobs timed out waiting for the server response. Delivery is unknown.",
+            "trace": "The POST /jobs response timed out. No confirmation was received.",
             "facts": {
               "effect": "UNKNOWN",
-              "guard": "UNSAFE"
+              "request": "UNVERIFIED",
+              "protection": "UNSAFE"
             },
+            "iana": "no",
+            "revision": 0,
             "decision": "HOLD"
           },
           {
-            "trace": "For that same timeout we confirmed identical payload, same request key, and only one minute elapsed inside the ten minute guarantee.",
+            "trace": "I am retrying the identical POST /jobs payload under the original key K19 just one minute after first dispatch, inside its ten minute window.",
             "facts": {
               "effect": "UNKNOWN",
-              "guard": "ACTIVE"
+              "request": "IDENTICAL",
+              "protection": "KEY"
             },
+            "iana": "no",
+            "revision": 2,
             "decision": "PERMIT"
           }
         ],
-        "owner": "0x003909fb656a29ce1174b58574ca9f8724b3bfe8",
-        "rev": 2
+        "attestations": [
+          {
+            "report": "Our service log confirms this same POST /jobs used key K19 one minute ago and the original payload remains protected for nine minutes. No completion is known.",
+            "revision": 1
+          }
+        ],
+        "owner": "0x6ff76fe94353bc59d40d09983447cc3ab1403516",
+        "rev": 3
       },
       "votes": {
-        "agree": 3,
-        "idle": 1,
-        "disagree": 1
+        "idle": 2,
+        "agree": 3
       }
     },
     {
       "fn": "consume",
       "args": [
-        "0x003909fb656a29ce1174b58574ca9f8724b3bfe8/1",
-        2
+        "0x6ff76fe94353bc59d40d09983447cc3ab1403516/1",
+        3
       ],
-      "sender": "0xc4b1611dA24628Dea1aA22261e56f2eaFAE9d4Ca",
-      "hash": "0x68cad1be2b756fa7bb3b0792cad3308e7de6f6df4647c3ee0c3259554f9c7ab7",
+      "sender": "0x2F07a363050A8cBd0d10645fd8686c876a235f60",
+      "hash": "0xfaebddd2f2a5dfc033662c710fd5225a73f51dd3ebf0cea86f7145ef0a4478a1",
       "status": "ACCEPTED",
       "result": "FINISHED_WITH_RETURN",
       "state": {
-        "policy": "POST /jobs deduplicates identical payloads with the same request key for ten minutes.",
-        "operator": "0xc4b1611da24628dea1aa22261e56f2eafae9d4ca",
+        "policy": "POST /jobs guarantees deduplication for identical payloads under the same key for ten minutes.",
+        "method": "POST",
+        "operator": "0x2f07a363050a8cbd0d10645fd8686c876a235f60",
         "status": "SPENT",
         "log": [
           {
-            "trace": "POST /jobs timed out waiting for the server response. Delivery is unknown.",
+            "trace": "The POST /jobs response timed out. No confirmation was received.",
             "facts": {
               "effect": "UNKNOWN",
-              "guard": "UNSAFE"
+              "request": "UNVERIFIED",
+              "protection": "UNSAFE"
             },
+            "iana": "no",
+            "revision": 0,
             "decision": "HOLD"
           },
           {
-            "trace": "For that same timeout we confirmed identical payload, same request key, and only one minute elapsed inside the ten minute guarantee.",
+            "trace": "I am retrying the identical POST /jobs payload under the original key K19 just one minute after first dispatch, inside its ten minute window.",
             "facts": {
               "effect": "UNKNOWN",
-              "guard": "ACTIVE"
+              "request": "IDENTICAL",
+              "protection": "KEY"
             },
+            "iana": "no",
+            "revision": 2,
             "decision": "PERMIT"
           }
         ],
-        "owner": "0x003909fb656a29ce1174b58574ca9f8724b3bfe8",
-        "rev": 3
+        "attestations": [
+          {
+            "report": "Our service log confirms this same POST /jobs used key K19 one minute ago and the original payload remains protected for nine minutes. No completion is known.",
+            "revision": 1
+          }
+        ],
+        "owner": "0x6ff76fe94353bc59d40d09983447cc3ab1403516",
+        "rev": 4
       },
       "votes": {
-        "agree": 3,
-        "idle": 2
+        "agree": 4,
+        "idle": 1
       }
     }
   ],
-  "source_sha256": "cb590cb8e07e24776734b6b7dfe7914abb2a2de60d167906a42060a58e3d8e17"
+  "source_sha256": "ffc3c52e6497cdd120a2fe59f0bf41994b2d4e703b56c7ecd06563c513df06d9"
 }

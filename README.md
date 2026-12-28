@@ -1,44 +1,42 @@
 # Retryloom
 
-[Open Retryloom](https://gqzy999.github.io/retryloom-genlayer/) · [Intelligent Contract](contracts/main.py) · [Transaction evidence](evidence.json)
+[Open Retryloom](https://gqzy999.github.io/retryloom-genlayer/) · [Contract](contracts/main.py) · [Evidence](evidence.json) · [Tests](test_rules.py)
 
-A worker lost the response to a write. Retrying could duplicate the job. The endpoint owner knows the replay policy, the worker knows what happened on the wire, and neither gets a button that simply grants permission.
+Retryloom combines the IANA HTTP method registry with signed service reports and independent operator traces. Validators determine whether delivery succeeded, whether the retry is identical and what protection actually applies. A stale permit cannot survive a new service report.
 
-## Decide a retry
+## Diagnose one write
 
-1. The owner calls `register(number, policy, operator)` with a separate operator address. Include endpoint, payload constraints, key scope and time window. Share the resulting URL.
-2. The operator calls `diagnose(key, revision, trace)`. Describe one write without real identifiers. Add follow-up evidence while on hold, up to six reports. Validators interpret the entire history against the immutable policy.
-3. Only that operator can call `consume(key, revision)` once. An integration should wait for finality, check the successful consumption transaction and enforce its own idempotency at the remote endpoint.
+1. The service desk calls `register(number, method, policy, operator)`. Assign a separate operator. Choose POST, PATCH, PUT or DELETE. State the endpoint, key scope, time limit and conditions for safe replay.
+2. Share the record URL. The operator calls `diagnose(key, revision, trace)`. Reports are cumulative. A known durable commit stops the incident. No permit can issue without a service report.
+3. The desk calls `attest(key, revision, report)` with the service perspective. A new signed report returns an outstanding permit to HOLD. Reload before each write.
+4. The operator diagnoses again. A changed or uncertain request or conflicting reports keep the record on hold. A verified identical retry needs corroborated non-dispatch, active key protection, or explicit native safety and an idempotent IANA flag.
+5. Only the operator can call `consume(key, revision)` once. The flag is fetched again. A mismatch prevents consumption. Wait for finality and check real expiry before performing any operation.
 
-| Evidence | Result |
-| --- | --- |
-| Durable success | STOP |
-| Proven never sent | PERMIT |
-| Unknown delivery with guaranteed same-key, same-payload protection in window | PERMIT |
-| Conflicting reports or unprotected uncertainty | HOLD |
+### Why distributed interpretation matters
 
-A consumed permit becomes SPENT. After six unresolved observations the record remains on hold. A conventional registry would have to trust a worker or service to interpret ambiguous delivery and the policy exception. GenLayer binds the two findings to the permit transition. It cannot verify the honesty of the reports, measure wall time from prose, or send the external request. Recheck expiry before use. This is an advisory incident record.
+Each lookup uses [IANA's HTTP method registry](https://www.iana.org/assignments/http-methods/methods.csv). Nodes compare the requested row's idempotence flag, ignoring unrelated registry changes. Missing or duplicate rows abort the write. Registry semantics alone cannot tell whether this specific attempt used an identical payload or a live deduplication key. The separate language assessment collapses missing and expired protection into UNSAFE while retaining native and key-based protection separately.
 
-## Consensus boundary
+The contract records authorization only. It cannot call your endpoint, verify server ownership, measure elapsed time from reports or prove that a log is true. Six traces and five desk reports are allowed. Exhaustion or nonparticipation can leave the incident on hold. A safety-critical client must independently check the endpoint before acting.
 
-Validators independently interpret untrusted text inside `gl.eq_principle.strict_eq`. Each execution normalizes case and field ordering and retries malformed output once. All required semantic labels must agree under the equivalence check. Missing or unsupported labels after retry abort the write. Deterministic code applies the state transition. Models can still make mistakes or follow malicious text. Keep sensitive information off chain.
+## Recorded run
 
-## Inspect or reproduce
+POST returned an IANA idempotence flag of no. The timeout alone produced HOLD. A separate service report and the operator's matching key, payload and time-window statement established a protected retry. The operator consumed the permit and the incident ended SPENT.
 
-- GenLayer Studionet contract `0xe32a0C119403eD994ea64513DeADc6F373315308`
-- Deployment `0x960e2a1eeb209ed7be9fdb06e0c13c99a6e90776ab1092bbbfca9f02aa7b4167`
-- Example key `0x003909fb656a29ce1174b58574ca9f8724b3bfe8/1`
+- Studionet contract `0x66BA563B863D479D9794566DA98Cf573011eA2E9`
+- Deployment `0xbf5a65a25e47ed62a58cb343f45d50897a9f94bd75ca2a5d7fbae824807840c8`
+- Record `0x6ff76fe94353bc59d40d09983447cc3ab1403516/1`
+- [Previous deployment and evidence](https://github.com/gqzy999/retryloom-genlayer/tree/59e244b27ce1aea3bc06fa6008d75e9ea540162e)
 
-Call `inspect_record(key)` for JSON. An unknown key returns an empty object. Deploy the Python file unchanged with no constructor arguments in GenLayer Studio. Follow the positional arguments and signer roles in evidence.json with fresh addresses. Use the lowercase creator address followed by a slash and an unused number from 1 to 9999. Replace nominated addresses too. Read the current `rev` before each update. It starts at zero. The example uses synthetic inputs and real network transactions. Accepted state can change before finality.
+This is a fresh deployment. Old keys remain on the previous address. No records were migrated. All examples use synthetic evidence and actual Studionet transactions.
 
-Run `python -m unittest -v` with Python 3.11+ for offline checks. These exercise the source with a simulated host and fixed semantic responses. Live agreement is tested separately on Studionet.
+## Verify or integrate
 
-## Local application
+Deploy the Python source without constructor arguments in GenLayer Studio. Choose an unused number from 1 to 9999. Keys are the lowercase creator address, slash and number. Read `inspect_record(key)` for JSON. A missing record returns an empty object. Read `rev` before every update. It starts at zero. To replay, follow the method order and roles in evidence.json, substituting your own wallets and key.
 
-With Node 22+, npm and Python 3, run `npm ci` then `npm start`. Visit http://127.0.0.1:4270. Read the example without signing. Use an injected EIP-1193 wallet for writes and review network and fees. The client stores a pending transaction hash and record key locally. Reload to resume polling after an interruption. Verify the receipt before resubmitting. The public deployment serves only the static files from the gh-pages branch.
+Run `python -m unittest -v` with Python 3.11+. Offline tests use a host double. The replay checks the source digest and recomputes each transition from the recorded findings. It does not reproduce model inference or verify signatures. Use the transaction hashes to check the network independently. Vote counts are receipt snapshots. Accepted state may change before finality.
 
-### Recorded run
+Each node normalizes a closed vocabulary to business effects before `gl.eq_principle.strict_eq`. Different raw labels can agree when the resulting effects match. Incomplete outputs retry once and then fail closed. This cannot guarantee correct interpretation. Avoid private data and adversarial prompts.
 
-The timeout first produced HOLD. Additional evidence of identical payload, key and timing changed the finding to PERMIT. The operator consumed it and the record closed as SPENT.
+## Run the client
 
-The replay test checks the source digest, injects the recorded semantic findings, runs every method as its recorded sender and compares each intermediate state. It does not independently verify signatures or model output. The vote counts are snapshots from transaction receipts. Use the hashes to inspect the network independently.
+With Node 22+, npm and Python 3, run `npm ci` and `npm start`. Open http://127.0.0.1:4270. Read without signing or connect an injected EIP-1193 wallet to write. Check the network and fees. The browser saves the pending hash and record key for receipt recovery after a reload. Refresh before retrying stale transactions. Only the static client is published on gh-pages.

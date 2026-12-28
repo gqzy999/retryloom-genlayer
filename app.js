@@ -2,8 +2,8 @@ import {createClient, isSuccessful} from 'genlayer-js'
 import {studionet as chain} from 'genlayer-js/chains'
 
 const $ = id => document.getElementById(id)
-const address = '0xe32a0C119403eD994ea64513DeADc6F373315308'
-const sample = '0x003909fb656a29ce1174b58574ca9f8724b3bfe8/1'
+const address = '0x66BA563B863D479D9794566DA98Cf573011eA2E9'
+const sample = '0x6ff76fe94353bc59d40d09983447cc3ab1403516/1'
 const reader = createClient({chain})
 const slot = address + ':pending'
 let me, signer, key, state, provider
@@ -109,10 +109,12 @@ async function send(functionName,args,id=key) {
   if (['request','register'].includes(functionName))
     $('number').value = Number(value('number')) % 9999 + 1
   $('action').reset()
+  $('inspect')?.reset()
+  $('attest')?.reset()
 }
 
 async function run(fn) {
-  const controls = document.querySelectorAll('input,textarea,button')
+  const controls = document.querySelectorAll('input,textarea,button,select')
   controls.forEach(x => x.disabled = true)
   try { await fn() }
   catch (e) {
@@ -137,7 +139,7 @@ function entry(title,body) {
 }
 click('share',async ()=>{
   if (!key) throw Error('Load a record first.')
-  await navigator.clipboard.writeText(location.href)
+  await navigator.clipboard.writeText(location.origin+location.pathname+'#'+key)
   say('Record link copied.')
 })
 click('wallet',connect)
@@ -151,18 +153,30 @@ function render() {
   if (!state) return
   const operator = me === state.operator
   $('phase').textContent = state.status
-  $('summary').textContent = state.policy
-  $('role').textContent = 'Operator · ' + state.operator
+  $('summary').textContent = state.method + ' · ' + state.policy
+  $('role').textContent = 'Service desk ' + short(state.owner) + ' / Operator ' + state.operator
   $('entries').replaceChildren()
-  state.log.forEach(({trace,facts,decision},i) =>
-    entry('0'+(i+1)+' / '+facts.effect+' · '+facts.guard+' → '+decision,trace))
-  if (!state.log.length) entry('Waiting for trace','Only the assigned operator can report.')
-  $('action').hidden = !(operator && ['READY','HOLD'].includes(state.status) && state.rev < 6)
-  $('claim').hidden = !(operator && state.status === 'PERMIT')
+  const events = [...state.log,...state.attestations].sort((a,b)=>a.revision-b.revision)
+  for (const e of events) {
+    const tag = String(e.revision+1).padStart(2,'0')
+    if (e.report) entry(tag+' / SERVICE REPORT · HOLD',e.report)
+    else entry(tag+' / '+e.facts.effect+' → '+e.decision,
+      e.trace+'\n\nIANA idempotent · '+e.iana+' / '+e.facts.request+' / '+e.facts.protection)
+  }
+  if (!events.length) entry('Awaiting trace','The designated operator files the first report.')
+  if (state.status==='SPENT') entry('Permit consumed','This incident is closed.')
+  if (state.status==='HOLD') entry('On hold',state.log.length===6 ? 'Trace limit reached.' :
+    state.attestations.length ? 'Operator · review the service evidence and submit an updated trace.' :
+    'Service desk · sign an independent report before a permit can be issued.')
+  $('attest').hidden = !(me===state.owner && ['HOLD','PERMIT'].includes(state.status)
+    && state.attestations.length<5 && (state.log.length<6 || state.status==='PERMIT'))
+  $('action').hidden = !(operator && ['READY','HOLD'].includes(state.status) && state.log.length<6)
+  $('claim').hidden = !(operator && state.status==='PERMIT')
 }
+form('attest',()=>send('attest',[key,state.rev,value('report')]))
 form('create',()=>{
   const n = Number(value('number'))
-  return send('register',[n,value('text'),value('operator')],me+'/'+n)
+  return send('register',[n,value('method'),value('text'),value('operator')],me+'/'+n)
 })
 form('action',()=>send('diagnose',[key,state.rev,value('trace')]))
 click('claim',()=>send('consume',[key,state.rev]))

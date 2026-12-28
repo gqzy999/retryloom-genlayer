@@ -27,12 +27,15 @@ class Rules(unittest.TestCase):
         self.c.records = {}
         self.key = owner + "/1"
         host.message.sender_address = owner
+        host.nondet.web = NS(get=lambda url: NS(body=b"POST,no,no,reference"))
 
     def read(self):
         return json.loads(self.c.inspect_record(self.key))
 
     def answer(self, fields):
-        host.nondet.exec_prompt = lambda prompt: json.dumps(fields)
+        aliases = {'UNVERIFIED': 'UNCLEAR'}
+        raw = {k: aliases.get(v, v) if isinstance(v, str) else v for k, v in fields.items()}
+        host.nondet.exec_prompt = lambda prompt: json.dumps(raw)
 
     def test_replay_recorded_transitions(self):
         """Reuse recorded findings, rerun each signed transition and compare all state."""
@@ -53,32 +56,44 @@ class Rules(unittest.TestCase):
         with self.assertRaises(ValueError):
             scope["classify"]("rule", [], {"field": ["YES", "NO"]})
 
-    def test_normalization(self):
-        self.answer({"field": " yes "})
-        self.assertEqual(scope["classify"]("rule", [], {"field": ["YES"]}), {"field": "YES"})
+    def test_registry_requires_one_unambiguous_row(self):
+        for data in [b"", b"PUT,no,yes", b"POST,no,yes\nPOST,no,no"]:
+            host.nondet.web = NS(get=lambda url: NS(body=data))
+            with self.assertRaises(ValueError):
+                scope["registry_flag"]("POST")
 
-    def test_risk_matrix(self):
-        for effect, guard, result in [
-            ("UNSENT", "UNSAFE", "PERMIT"), ("CONFLICT", "ACTIVE", "HOLD"),
-            ("UNKNOWN", "UNSAFE", "HOLD"), ("COMMITTED", "ACTIVE", "STOP"),
-            ("UNKNOWN", "ACTIVE", "PERMIT")
-        ]:
-            self.assertEqual(scope["verdict"](dict(effect=effect, guard=guard)), result)
+    def test_native_depends_on_registry(self):
+        f = dict(effect="UNKNOWN", protection="NATIVE", request="IDENTICAL")
+        decide = scope["verdict"]
+        self.assertEqual(decide(f, "yes", True), "PERMIT")
+        self.assertEqual(decide(f, "no", True), "HOLD")
+        self.assertEqual(decide(f, "yes", False), "HOLD")
+        self.assertEqual(decide(dict(f, effect="COMMITTED"), "yes", True), "STOP")
 
-    def test_single_consumption(self):
-        self.c.register(1, "Deduplicate within an hour", other)
-        self.answer(dict(effect="UNKNOWN", guard="ACTIVE"))
-        trace = "Same key, payload and time window."
-        with self.assertRaises(ValueError):
-            self.c.diagnose(self.key, 0, trace)
+    def test_report_suspends_permit(self):
+        self.c.register(1, "POST", "Deduplicate within an hour", other)
+        self.answer(dict(effect="UNKNOWN", protection="KEY", request="IDENTICAL"))
+        trace = "Same key and payload within one minute"
         host.message.sender_address = other
         self.c.diagnose(self.key, 0, trace)
+        self.assertEqual(self.read()["status"], "HOLD")
         with self.assertRaises(ValueError):
-            self.c.consume(self.key, 0)
-        self.c.consume(self.key, 1)
-        with self.assertRaises(ValueError):
-            self.c.consume(self.key, 2)
-        self.assertEqual(self.read()["status"], "SPENT")
+            self.c.attest(self.key, 1, trace)
+        host.message.sender_address = owner
+        self.c.attest(self.key, 1, trace)
+        host.message.sender_address = other
+        self.c.diagnose(self.key, 2, trace)
+        self.assertEqual(self.read()["status"], "PERMIT")
+        host.message.sender_address = owner
+        self.c.attest(self.key, 3, "New proof of successful delivery")
+        host.message.sender_address = other
+        for rev in [3, 4]:
+            with self.assertRaises(ValueError):
+                self.c.consume(self.key, rev)
+
+    def test_protection_equivalence(self):
+        f = dict(effect="UNKNOWN", request="IDENTICAL", protection="EXPIRED")
+        self.assertEqual(scope["canonical"](dict(f, protection="MISSING")), scope["canonical"](f))
 
 
 if __name__ == "__main__":
