@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Retryloom · GenLayer</title>
 <link rel="stylesheet" href="style.css">
-<script src="dist/app.js" defer></script>
+<script src="dist/app.js?v=3" defer></script>
 </head>
 <body>
 <nav><b>≋ Retryloom</b><a href="#create">New incident</a>
 <button id="wallet">Connect wallet</button></nav>
 <section><div><small>● STUDIONET &nbsp; / &nbsp; API OPERATIONS</small>
 <h1>Retry or<br>stand down<span>?</span></h1>
-<p>Check a failed write against its API policy. Give one operator a single-use retry permit.</p></div>
+<p>Compare operator traces with signed service reports and the IANA method registry before a single retry.</p></div>
 <img src="plate.svg" alt="Request and response traces"></section>
 <form id="lookup">
 <input aria-label="Record key" id="key" required placeholder="Wallet address/number">
@@ -24,13 +24,16 @@
 <h2 id="summary"></h2><small id="role"></small>
 <button id="share" hidden>Copy record link</button>
 <div id="entries"></div>
+<form id="attest" hidden><label>Service report<textarea id="report" required minlength="20" maxlength="600" placeholder="Describe what the service recorded. A new report suspends any live permit."></textarea></label>
+<button>Sign service report</button></form>
 <form id="action" hidden><label>Trace evidence<textarea id="trace" minlength="16" maxlength="700" required placeholder="Describe dispatch, response, key reuse and elapsed time"></textarea></label>
 <button>Diagnose trace</button></form><button id="claim" hidden>Consume permit</button></div>
 <form id="create"><small>02 &nbsp; / &nbsp; NEW INCIDENT</small>
 <h2>Set retry policy</h2><label>Record number<input id="number" type="number" min="1" max="9999" required></label>
+<label>HTTP method<select id="method"><option>POST</option><option>PATCH</option><option>PUT</option><option>DELETE</option></select></label>
 <label>Operator wallet<input id="operator" required pattern="0x[a-fA-F0-9]{40}" placeholder="0x… · a different wallet"></label>
 <label>API guarantee<textarea id="text" minlength="20" maxlength="700" required placeholder="How does this endpoint handle duplicate requests?"></textarea></label>
 <button>Register incident ↗</button>
-<p>Share the loaded URL with the operator. The permit records a decision. It never sends an API request.</p></form></main>
+<p>After the first trace, load the incident again to sign a service report. Share the link for a second diagnosis. The permit records a decision. It never sends an API request.</p></form></main>
 <footer>GenLayer Studionet · Public records only. Never enter secrets or personal data.
 <small id="contract"></small></footer></body></html>

@@ -48,3 +48,7 @@ button{padding:12px}
 #hash{overflow-wrap:anywhere}
 article{line-height:1.7}
 #status{scroll-margin:80px}
+
+select{display:block;width:100%;background:var(--bg);color:var(--ink);font:16px Consolas,monospace;border:1px solid var(--line);padding:13px;margin-top:6px}
+article{padding-left:16px;border-left:2px solid #64ded9}
+article:last-child{border-color:var(--accent)}
